@@ -25,16 +25,11 @@ public class StatusHandler implements HttpHandler {
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {
-        if (config.localhostOnly) {
-            String remoteAddr = exchange.getRemoteAddress().getAddress().getHostAddress();
-            if (!remoteAddr.equals("127.0.0.1") && !remoteAddr.equals("0:0:0:0:0:0:0:1")) {
-                String response = "403 Forbidden: Localhost access only enabled in config.";
-                exchange.sendResponseHeaders(403, response.length());
-                try (OutputStream os = exchange.getResponseBody()) {
-                    os.write(response.getBytes(StandardCharsets.UTF_8));
-                }
-                return;
-            }
+        // Strict Localhost Check
+        // Enforce localhost regardless of config
+        if (!HttpUtils.isLocalhost(exchange)) {
+            HttpUtils.sendForbidden(exchange);
+            return;
         }
 
         JsonObject root = new JsonObject();
@@ -43,32 +38,32 @@ public class StatusHandler implements HttpHandler {
 
         root.addProperty("status", "RUNNING"); // Could check server.isBooting() etc.
         if (server.isBooting()) {
-             root.addProperty("status", "BOOTING");
+            root.addProperty("status", "BOOTING");
         } else if (server.isShuttingDown()) {
-             root.addProperty("status", "SHUTTING_DOWN");
+            root.addProperty("status", "SHUTTING_DOWN");
         }
 
         root.addProperty("max_players", server.getConfig().getMaxPlayers());
         root.addProperty("boot_time", server.getBootStart());
-        
+
         // Players
         int playerCount = 0;
         JsonArray playersArray = new JsonArray();
-        
+
         if (universe != null) {
             playerCount = universe.getPlayerCount();
             for (PlayerRef player : universe.getPlayers()) {
                 JsonObject playerObj = new JsonObject();
                 playerObj.addProperty("name", player.getUsername());
                 playerObj.addProperty("uuid", player.getUuid().toString());
-                
+
                 // Position
                 Transform transform = player.getTransform();
                 if (transform != null) {
                     Vector3d pos = transform.getPosition();
-                     playerObj.addProperty("x", pos.getX());
-                     playerObj.addProperty("y", pos.getY());
-                     playerObj.addProperty("z", pos.getZ());
+                    playerObj.addProperty("x", pos.getX());
+                    playerObj.addProperty("y", pos.getY());
+                    playerObj.addProperty("z", pos.getZ());
                 }
                 playersArray.add(playerObj);
             }

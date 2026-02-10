@@ -1,8 +1,11 @@
+/srv/hytale-manager-companion/src/main/java/com/megalomon/hytalestatusapi/handlers/CommandHandler.java
+/srv/hytale-manager-companion/src/main/java/com/megalomon/hytalestatusapi/handlers/PlayerHandler.java
 /srv/hytale-manager-companion/src/main/java/com/megalomon/hytalestatusapi/handlers/StatusHandler.java
 /srv/hytale-manager-companion/src/main/java/com/megalomon/hytalestatusapi/handlers/SystemHandler.java
 /srv/hytale-manager-companion/src/main/java/com/megalomon/hytalestatusapi/handlers/ConfigHandler.java
-/srv/hytale-manager-companion/src/main/java/com/megalomon/hytalestatusapi/handlers/LogHandler.java
 /srv/hytale-manager-companion/src/main/java/com/megalomon/hytalestatusapi/handlers/WorldsHandler.java
+/srv/hytale-manager-companion/src/main/java/com/megalomon/hytalestatusapi/handlers/HttpUtils.java
 /srv/hytale-manager-companion/src/main/java/com/megalomon/hytalestatusapi/StatusApiMod.java
+/srv/hytale-manager-companion/src/main/java/com/megalomon/hytalestatusapi/handlers/RedisLogHandler.java
 /srv/hytale-manager-companion/src/main/java/com/megalomon/hytalestatusapi/handlers/PluginsHandler.java
 /srv/hytale-manager-companion/src/main/java/com/megalomon/hytalestatusapi/StatusApiConfig.java

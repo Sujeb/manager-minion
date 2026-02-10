@@ -3,6 +3,8 @@ package com.megalomon.hytalestatusapi.handlers;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.hypixel.hytale.common.plugin.PluginManifest;
+import com.hypixel.hytale.server.core.HytaleServer;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.hypixel.hytale.server.core.plugin.PluginManager;
 import com.megalomon.hytalestatusapi.StatusApiConfig;
@@ -22,27 +24,24 @@ public class PluginsHandler implements HttpHandler {
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {
-        if (config.localhostOnly) {
-            String remoteAddr = exchange.getRemoteAddress().getAddress().getHostAddress();
-            if (!remoteAddr.equals("127.0.0.1") && !remoteAddr.equals("0:0:0:0:0:0:0:1")) {
-                String response = "403 Forbidden: Localhost access only enabled in config.";
-                exchange.sendResponseHeaders(403, response.length());
-                try (OutputStream os = exchange.getResponseBody()) {
-                    os.write(response.getBytes(StandardCharsets.UTF_8));
-                }
-                return;
-            }
+        // Strict Localhost Check
+        // Enforce localhost regardless of config
+        if (!HttpUtils.isLocalhost(exchange)) {
+            HttpUtils.sendForbidden(exchange);
+            return;
         }
 
         JsonArray pluginsArray = new JsonArray();
-        
+
         for (PluginBase plugin : PluginManager.get().getPlugins()) {
             JsonObject pluginObj = new JsonObject();
             pluginObj.addProperty("name", plugin.getName());
-            pluginObj.addProperty("version", plugin.getManifest().getVersion().toString());
+            pluginObj.addProperty("version", plugin.getManifest().getVersion().toString()); // Explicit toString for
+                                                                                            // Semver
             pluginObj.addProperty("identifier", plugin.getIdentifier().toString());
             pluginObj.addProperty("state", plugin.getState().name());
-            // pluginObj.addProperty("description", plugin.getDescription()); // Might be useful
+            // pluginObj.addProperty("description", plugin.getDescription()); // Might be
+            // useful
             pluginsArray.add(pluginObj);
         }
 

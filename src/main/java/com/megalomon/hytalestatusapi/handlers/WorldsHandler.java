@@ -11,6 +11,7 @@ import com.sun.net.httpserver.HttpHandler;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
 
 public class WorldsHandler implements HttpHandler {
     private final StatusApiConfig config;
@@ -22,16 +23,11 @@ public class WorldsHandler implements HttpHandler {
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {
-        if (config.localhostOnly) {
-            String remoteAddr = exchange.getRemoteAddress().getAddress().getHostAddress();
-            if (!remoteAddr.equals("127.0.0.1") && !remoteAddr.equals("0:0:0:0:0:0:0:1")) {
-                String response = "403 Forbidden: Localhost access only enabled in config.";
-                exchange.sendResponseHeaders(403, response.length());
-                try (OutputStream os = exchange.getResponseBody()) {
-                    os.write(response.getBytes(StandardCharsets.UTF_8));
-                }
-                return;
-            }
+        // Strict Localhost Check
+        // Enforce localhost regardless of config
+        if (!HttpUtils.isLocalhost(exchange)) {
+            HttpUtils.sendForbidden(exchange);
+            return;
         }
 
         JsonArray worldsArray = new JsonArray();

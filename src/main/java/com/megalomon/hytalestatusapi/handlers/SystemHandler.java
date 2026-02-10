@@ -19,27 +19,22 @@ public class SystemHandler implements HttpHandler {
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {
-        if (config.localhostOnly) {
-            String remoteAddr = exchange.getRemoteAddress().getAddress().getHostAddress();
-            if (!remoteAddr.equals("127.0.0.1") && !remoteAddr.equals("0:0:0:0:0:0:0:1")) {
-                String response = "403 Forbidden: Localhost access only enabled in config.";
-                exchange.sendResponseHeaders(403, response.length());
-                try (OutputStream os = exchange.getResponseBody()) {
-                    os.write(response.getBytes(StandardCharsets.UTF_8));
-                }
-                return;
-            }
+        // Strict Localhost Check
+        // Enforce localhost regardless of config
+        if (!HttpUtils.isLocalhost(exchange)) {
+            HttpUtils.sendForbidden(exchange);
+            return;
         }
 
         JsonObject root = new JsonObject();
-        
+
         // Memory
         Runtime runtime = Runtime.getRuntime();
         long maxMemory = runtime.maxMemory();
         long totalMemory = runtime.totalMemory();
         long freeMemory = runtime.freeMemory();
         long usedMemory = totalMemory - freeMemory;
-        
+
         JsonObject memory = new JsonObject();
         memory.addProperty("max", maxMemory);
         memory.addProperty("total", totalMemory);

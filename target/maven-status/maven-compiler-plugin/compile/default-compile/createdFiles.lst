@@ -1,9 +1,11 @@
 com/megalomon/hytalestatusapi/StatusApiConfig.class
 com/megalomon/hytalestatusapi/handlers/StatusHandler.class
 com/megalomon/hytalestatusapi/handlers/SystemHandler.class
+com/megalomon/hytalestatusapi/handlers/CommandHandler.class
 com/megalomon/hytalestatusapi/StatusApiMod.class
+com/megalomon/hytalestatusapi/handlers/HttpUtils.class
+com/megalomon/hytalestatusapi/handlers/PlayerHandler.class
 com/megalomon/hytalestatusapi/handlers/WorldsHandler.class
 com/megalomon/hytalestatusapi/handlers/ConfigHandler.class
-com/megalomon/hytalestatusapi/handlers/LogHandler.class
-com/megalomon/hytalestatusapi/handlers/LogHandler$LimitedQueue.class
 com/megalomon/hytalestatusapi/handlers/PluginsHandler.class
+com/megalomon/hytalestatusapi/handlers/RedisLogHandler.class

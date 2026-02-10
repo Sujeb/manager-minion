@@ -27,16 +27,11 @@ public class ConfigHandler implements HttpHandler {
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {
-        if (config.localhostOnly) {
-            String remoteAddr = exchange.getRemoteAddress().getAddress().getHostAddress();
-            if (!remoteAddr.equals("127.0.0.1") && !remoteAddr.equals("0:0:0:0:0:0:0:1")) {
-                String response = "403 Forbidden: Localhost access only enabled in config.";
-                exchange.sendResponseHeaders(403, response.length());
-                try (OutputStream os = exchange.getResponseBody()) {
-                    os.write(response.getBytes(StandardCharsets.UTF_8));
-                }
-                return;
-            }
+        // Strict Localhost Check
+        // Enforce localhost regardless of config
+        if (!HttpUtils.isLocalhost(exchange)) {
+            HttpUtils.sendForbidden(exchange);
+            return;
         }
 
         JsonObject root = new JsonObject();
@@ -44,7 +39,8 @@ public class ConfigHandler implements HttpHandler {
         // Server Config
         try {
             HytaleServerConfig serverConfig = HytaleServer.get().getConfig();
-            BsonDocument serverBson = HytaleServerConfig.CODEC.encode(serverConfig, ExtraInfo.THREAD_LOCAL.get()).asDocument();
+            BsonDocument serverBson = HytaleServerConfig.CODEC.encode(serverConfig, ExtraInfo.THREAD_LOCAL.get())
+                    .asDocument();
             // Convert BSON JSON string to Gson JsonObject to embed it cleanly
             root.add("server", JsonParser.parseString(serverBson.toJson()));
         } catch (Exception e) {
@@ -58,7 +54,8 @@ public class ConfigHandler implements HttpHandler {
             for (World world : universe.getWorlds().values()) {
                 try {
                     WorldConfig worldConfig = world.getWorldConfig();
-                    BsonDocument worldBson = WorldConfig.CODEC.encode(worldConfig, ExtraInfo.THREAD_LOCAL.get()).asDocument();
+                    BsonDocument worldBson = WorldConfig.CODEC.encode(worldConfig, ExtraInfo.THREAD_LOCAL.get())
+                            .asDocument();
                     worldsConfig.add(world.getName(), JsonParser.parseString(worldBson.toJson()));
                 } catch (Exception e) {
                     JsonObject err = new JsonObject();

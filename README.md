@@ -30,13 +30,16 @@ The configuration file `config/StatusApi.json` allows you to customize the API s
 {
   "Port": 7777,
   "LocalhostOnly": true,
-  "LogLines": 100
+  "RedisHost": "localhost",
+  "RedisPort": 6379,
+  "RedisKey": "hytale:logs",
+  "RedisPassword": ""
 }
 ```
 
 -   **Port**: The TCP port the HTTP server will listen on.
--   **LocalhostOnly**: Restricts access to localhost.
--   **LogLines**: Number of recent log lines to keep in memory and serve via `/logs`.
+-   **LocalhostOnly**: **Note**: This setting is currently redundant. The API **strictly enforces** localhost access (`127.0.0.1` or `0:0:0:0:0:0:0:1`) for security reasons, regardless of this value.
+-   **MsgLines**: (Removed/Legacy)
 
 ## API Usage
 
@@ -44,22 +47,8 @@ The configuration file `config/StatusApi.json` allows you to customize the API s
 Returns server status (see above).
 
 ### Endpoint: `GET /logs`
-Returns the recent console logs.
+**Removed**. Logs are now pushed to Redis (key: `hytale:logs`).
 
-**Request:**
-```bash
-curl http://localhost:7777/logs
-```
-
-**Response:**
-```json
-{
-  "logs": [
-    "[INFO] Server started on port 25565",
-    "[INFO] Player Megalomon joined the game"
-  ]
-}
-```
 
 ### Endpoint: `GET /system`
 Returns system information (RAM, OS, Java).
@@ -118,6 +107,47 @@ curl http://localhost:7777/config
   ]
 }
 ```
+
+### Endpoint: `GET /players`
+Returns a list of connected players, their position, world, and inventory.
+
+**Request:**
+```bash
+curl http://localhost:7777/players
+```
+
+**Response:**
+```json
+[
+  {
+    "uuid": "player-uuid",
+    "name": "PlayerName",
+    "world": "world_name",
+    "location": {
+      "x": 100.5,
+      "y": 64.0,
+      "z": -200.5
+    },
+    "inventory": {
+      "hotbar": [
+        {
+          "slot": 0,
+          "itemId": "hytale:sword",
+          "quantity": 1
+        }
+      ],
+      "storage": [],
+      "armor": [],
+      "utility": [],
+      "backpack": []
+    }
+  }
+]
+```
+
+## Security & Access
+**Strict Localhost Policy**:
+All endpoints, including `/command`, are hardcoded to accept requests **ONLY** from `127.0.0.1` or IPv6 loopback. External access involves setting up a reverse proxy (e.g., Nginx) or SSH tunneling.
 
 ## Building from Source
 
