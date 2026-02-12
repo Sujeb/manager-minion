@@ -27,11 +27,6 @@ public class PlayerHandler implements HttpHandler {
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {
-        // Strict Localhost Check
-        if (!HttpUtils.isLocalhost(exchange)) {
-            HttpUtils.sendForbidden(exchange);
-            return;
-        }
 
         JsonArray playersArray = new JsonArray();
         Universe universe = Universe.get();

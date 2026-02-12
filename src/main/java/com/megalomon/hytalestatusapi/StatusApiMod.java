@@ -7,6 +7,8 @@ import com.megalomon.hytalestatusapi.handlers.StatusHandler;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.nio.file.Path;
+import java.util.concurrent.CompletableFuture;
 import org.slf4j.Logger;
 
 import com.megalomon.hytalestatusapi.handlers.CommandHandler;
@@ -25,7 +27,8 @@ public class StatusApiMod extends JavaPlugin {
 
     public StatusApiMod(JavaPluginInit init) {
         super(init);
-        this.config = this.withConfig("StatusApi", StatusApiConfig.CODEC);
+        // User requested config in mods folder: mods/StatusApi.json
+        this.config = new Config<>(Path.of("mods"), "StatusApi", StatusApiConfig.CODEC);
     }
 
     @Override
@@ -35,9 +38,21 @@ public class StatusApiMod extends JavaPlugin {
 
     @Override
     public void start() {
+        // Manually load and save config since we are bypassing the default plugin
+        // config system
+        config.load().join();
+        config.save().join();
+
         StatusApiConfig cfg = config.get();
+        if (!cfg.enabled) {
+            this.getLogger().at(java.util.logging.Level.INFO).log("Status API Disabled by config.");
+            return;
+        }
+
+        this.getLogger().at(java.util.logging.Level.INFO).log("Config loaded from: mods/StatusApi.json");
+
         try {
-            httpServer = HttpServer.create(new InetSocketAddress(cfg.port), 0);
+            httpServer = HttpServer.create(new InetSocketAddress("localhost", cfg.port), 0);
 
             // Status Endpoint
             httpServer.createContext("/", new StatusHandler(cfg));

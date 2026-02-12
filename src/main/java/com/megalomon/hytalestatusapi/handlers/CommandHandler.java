@@ -25,11 +25,6 @@ public class CommandHandler implements HttpHandler {
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {
-        // Strict Localhost Check
-        if (!HttpUtils.isLocalhost(exchange)) {
-            HttpUtils.sendForbidden(exchange);
-            return;
-        }
 
         if (!exchange.getRequestMethod().equalsIgnoreCase("POST")) {
             String response = "405 Method Not Allowed";

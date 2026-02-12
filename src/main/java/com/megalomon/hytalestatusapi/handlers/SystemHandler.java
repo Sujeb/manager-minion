@@ -2,6 +2,9 @@ package com.megalomon.hytalestatusapi.handlers;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import com.hypixel.hytale.common.util.java.ManifestUtil;
+import com.hypixel.hytale.server.core.update.UpdateModule;
+import com.hypixel.hytale.server.core.update.UpdateService;
 import com.megalomon.hytalestatusapi.StatusApiConfig;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
@@ -19,12 +22,6 @@ public class SystemHandler implements HttpHandler {
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {
-        // Strict Localhost Check
-        // Enforce localhost regardless of config
-        if (!HttpUtils.isLocalhost(exchange)) {
-            HttpUtils.sendForbidden(exchange);
-            return;
-        }
 
         JsonObject root = new JsonObject();
 
@@ -54,6 +51,22 @@ public class SystemHandler implements HttpHandler {
         javaInfo.addProperty("version", System.getProperty("java.version"));
         javaInfo.addProperty("vendor", System.getProperty("java.vendor"));
         root.add("java", javaInfo);
+
+        // Hytale Server Version & Updates
+        JsonObject versionInfo = new JsonObject();
+        versionInfo.addProperty("current", ManifestUtil.getImplementationVersion());
+
+        UpdateModule updateModule = UpdateModule.get();
+        if (updateModule != null) {
+            UpdateService.VersionManifest latest = updateModule.getLatestKnownVersion();
+            versionInfo.addProperty("latest", latest != null ? latest.version : (String) null);
+        } else {
+            versionInfo.addProperty("latest", (String) null);
+        }
+
+        versionInfo.addProperty("patchline", UpdateService.getEffectivePatchline());
+        versionInfo.addProperty("staged", UpdateService.getStagedVersion());
+        root.add("version", versionInfo);
 
         String jsonResponse = gson.toJson(root);
         byte[] bytes = jsonResponse.getBytes(StandardCharsets.UTF_8);

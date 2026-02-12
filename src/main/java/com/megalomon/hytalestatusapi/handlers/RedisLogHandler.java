@@ -1,9 +1,10 @@
 package com.megalomon.hytalestatusapi.handlers;
 
 import com.google.gson.JsonObject;
+import com.hypixel.hytale.logger.backend.HytaleLogFormatter;
 import com.hypixel.hytale.logger.backend.HytaleLoggerBackend;
 import com.megalomon.hytalestatusapi.StatusApiConfig;
-import java.util.concurrent.CopyOnWriteArrayList; // Kept to satisfy Hytale signature if needed
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.logging.LogRecord;
 import redis.clients.jedis.Jedis;
@@ -16,6 +17,7 @@ public class RedisLogHandler extends CopyOnWriteArrayList<LogRecord> {
     private final JedisPool jedisPool;
     private final Thread workerThread;
     private final LinkedBlockingQueue<LogRecord> logQueue = new LinkedBlockingQueue<>();
+    private final HytaleLogFormatter formatter = new HytaleLogFormatter(() -> true);
     private volatile boolean running = true;
 
     public RedisLogHandler(StatusApiConfig config) {
@@ -75,7 +77,12 @@ public class RedisLogHandler extends CopyOnWriteArrayList<LogRecord> {
             JsonObject logObj = new JsonObject();
             logObj.addProperty("timestamp", record.getMillis());
             logObj.addProperty("level", record.getLevel().getName());
-            logObj.addProperty("message", record.getMessage());
+
+            // Generate formatted message including ANSI colors
+            // Trim to remove the trailing newline added by HytaleLogFormatter
+            String formattedMessage = formatter.format(record).trim();
+            logObj.addProperty("message", formattedMessage);
+
             logObj.addProperty("logger", record.getLoggerName());
 
             jedis.rpush(config.redisKey, logObj.toString());

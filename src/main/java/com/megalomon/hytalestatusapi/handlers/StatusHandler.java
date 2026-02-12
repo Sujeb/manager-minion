@@ -25,12 +25,6 @@ public class StatusHandler implements HttpHandler {
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {
-        // Strict Localhost Check
-        // Enforce localhost regardless of config
-        if (!HttpUtils.isLocalhost(exchange)) {
-            HttpUtils.sendForbidden(exchange);
-            return;
-        }
 
         JsonObject root = new JsonObject();
         HytaleServer server = HytaleServer.get();
