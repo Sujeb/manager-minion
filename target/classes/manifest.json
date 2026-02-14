@@ -1,7 +1,7 @@
 {
   "Name": "StatusApi",
   "Group": "com.megalomon",
-  "Version": "1.0.4",
+  "Version": "1.0.5",
   "Main": "com.megalomon.hytalestatusapi.StatusApiMod",
   "Dependencies": {}
 }
