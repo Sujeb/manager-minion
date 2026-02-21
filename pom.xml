@@ -3,14 +3,13 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.megalomon</groupId>
-    <artifactId>hytale-status-api</artifactId>
+    <groupId>com.sujeb</groupId>
+    <artifactId>manager-minion</artifactId>
     <version>1.0.5-SNAPSHOT</version>
     <packaging>jar</packaging>
 
     <properties>
-        <maven.compiler.source>21</maven.compiler.source>
-        <maven.compiler.target>21</maven.compiler.target>
+        <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
@@ -55,8 +54,7 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.11.0</version>
                 <configuration>
-                    <source>21</source>
-                    <target>21</target>
+                    <release>25</release>
                 </configuration>
             </plugin>
             <!-- Shade Plugin to include Jedis and its dependencies -->
@@ -82,11 +80,11 @@
                             <relocations>
                                 <relocation>
                                     <pattern>redis.clients</pattern>
-                                    <shadedPattern>com.megalomon.hytalestatusapi.shaded.redis.clients</shadedPattern>
+                                    <shadedPattern>com.sujeb.managerminion.shaded.redis.clients</shadedPattern>
                                 </relocation>
                                 <relocation>
                                     <pattern>org.apache.commons.pool2</pattern>
-                                    <shadedPattern>com.megalomon.hytalestatusapi.shaded.org.apache.commons.pool2</shadedPattern>
+                                    <shadedPattern>com.sujeb.managerminion.shaded.org.apache.commons.pool2</shadedPattern>
                                 </relocation>
                             </relocations>
                         </configuration>

@@ -1,7 +1,8 @@
 {
-  "Name": "StatusApi",
-  "Group": "com.megalomon",
+  "Name": "ManagerMinion",
+  "Group": "com.sujeb",
   "Version": "1.0.5",
-  "Main": "com.megalomon.hytalestatusapi.StatusApiMod",
+  "Main": "com.sujeb.managerminion.MinionMod",
+  "ServerVersion": "2026.02.17-255364b8e",
   "Dependencies": {}
 }

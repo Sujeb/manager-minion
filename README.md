@@ -1,30 +1,33 @@
-# Hytale Status API Mod
+# Manager Minion
 
-A simple Hytale Game Plugin that exposes server status, player counts, and player coordinates via a lightweight JSON HTTP API. This mod is designed to be used by external tools, such as server managers or companion apps (e.g., a Laravel dashboard).
+A Hytale Game Plugin that exposes server status, player counts, and other metrics via a lightweight JSON HTTP API. Designed for external tools such as server managers, dashboards, or companion apps.
 
 ## Features
 
 - **Lightweight HTTP Server**: Runs on a configurable port (default: 7777).
-- **JSON Output**: Provides structured data accessible via simple HTTP GET requests.
+- **JSON Output**: Structured data accessible via simple HTTP GET requests.
 - **Real-time Data**:
     - Server Status (BOOTING, RUNNING, SHUTTING_DOWN)
     - Player Count & Max Players
     - Uptime (Boot timestamp)
-    - **Player List**: Includes detailed information:
-        - Username
-        - UUID
-        - Position (X, Y, Z)
+    - Player List with positions
+    - World details (TPS, game time, ticking/paused)
+    - Plugin listing with enabled state
+    - System info (memory, OS, Java, server version)
+    - Server & world configuration
+- **Remote Command Execution**: Execute server commands via POST.
+- **Redis Log Streaming**: Server logs pushed to Redis for external consumption.
 
 ## Installation
 
-1.  **Download/Build** the `hytale-status-api-1.0.0-SNAPSHOT.jar`.
+1.  **Download/Build** the `manager-minion-1.0.5-SNAPSHOT.jar`.
 2.  Place the JAR file into your Hytale Server's `mods/` directory.
 3.  **Start the Server**.
-4.  The configuration file will be automatically generated at `config/StatusApi.json`.
+4.  The configuration file will be automatically generated at `config/ManagerMinion.json`.
 
 ## Configuration
 
-The configuration file `config/StatusApi.json` allows you to customize the API server.
+The configuration file `config/ManagerMinion.json` allows you to customize the API server.
 
 ```json
 {
@@ -38,48 +41,16 @@ The configuration file `config/StatusApi.json` allows you to customize the API s
 ```
 
 -   **Port**: The TCP port the HTTP server will listen on.
--   **LocalhostOnly**: **Note**: This setting is currently redundant. The API **strictly enforces** localhost access (`127.0.0.1` or `0:0:0:0:0:0:0:1`) for security reasons, regardless of this value.
--   **MsgLines**: (Removed/Legacy)
+-   **LocalhostOnly**: Redundant — the API **strictly enforces** localhost access (`127.0.0.1` or `0:0:0:0:0:0:0:1`) regardless of this value.
+-   **Redis\***: Configuration for log streaming to Redis.
 
-## API Usage
+## API Endpoints
 
-### Endpoint: `GET /`
-Returns server status (see above).
+### `GET /`
+Returns server status, player count, and player list with coordinates.
 
-### Endpoint: `GET /logs`
-**Removed**. Logs are now pushed to Redis (key: `hytale:logs`).
-
-
-### Endpoint: `GET /system`
-Returns system information (RAM, OS, Java).
-
-**Request:**
 ```bash
-curl http://localhost:7777/system
-```
-
-### Endpoint: `GET /plugins`
-Returns a list of loaded plugins and their versions.
-
-**Request:**
-```bash
-curl http://localhost:7777/plugins
-```
-
-### Endpoint: `GET /worlds`
-Returns a list of worlds with player counts, TPS, and time.
-
-**Request:**
-```bash
-curl http://localhost:7777/worlds
-```
-
-### Endpoint: `GET /config`
-Returns the full server configuration and per-world configurations.
-
-**Request:**
-```bash
-curl http://localhost:7777/config
+curl http://localhost:7777/
 ```
 
 **Response:**
@@ -91,70 +62,44 @@ curl http://localhost:7777/config
   "players": 2,
   "player_list": [
     {
-      "name": "Megalomon",
+      "name": "Steve",
       "uuid": "550e8400-e29b-41d4-a716-446655440000",
       "x": 100.5,
       "y": 64.0,
       "z": -200.5
-    },
-    {
-      "name": "AnotherPlayer",
-      "uuid": "770e8400-e29b-41d4-a716-446655441111",
-      "x": -50.0,
-      "y": 70.0,
-      "z": 10.0
     }
   ]
 }
 ```
 
-### Endpoint: `GET /players`
-Returns a list of connected players, their position, world, and inventory.
+### `GET /system`
+Returns system information (RAM, OS, Java, Hytale version).
 
-**Request:**
-```bash
-curl http://localhost:7777/players
-```
+### `GET /plugins`
+Returns loaded plugins with name, version, state, and enabled status.
 
-**Response:**
-```json
-[
-  {
-    "uuid": "player-uuid",
-    "name": "PlayerName",
-    "world": "world_name",
-    "location": {
-      "x": 100.5,
-      "y": 64.0,
-      "z": -200.5
-    },
-    "inventory": {
-      "hotbar": [
-        {
-          "slot": 0,
-          "itemId": "hytale:sword",
-          "quantity": 1
-        }
-      ],
-      "storage": [],
-      "armor": [],
-      "utility": [],
-      "backpack": []
-    }
-  }
-]
-```
+### `GET /worlds`
+Returns worlds with player counts, TPS, game time, and ticking/paused state.
+
+### `GET /config`
+Returns the full server configuration and per-world configurations.
+
+### `GET /players`
+Returns detailed player info including position, world, game mode, and inventory.
+
+### `POST /command`
+Executes a server command. Accepts JSON (`{"command": "say hello"}`) or form-urlencoded data.
 
 ## Security & Access
-**Strict Localhost Policy**:
-All endpoints, including `/command`, are hardcoded to accept requests **ONLY** from `127.0.0.1` or IPv6 loopback. External access involves setting up a reverse proxy (e.g., Nginx) or SSH tunneling.
+
+**Strict Localhost Policy**: All endpoints are hardcoded to accept requests **only** from `127.0.0.1` or IPv6 loopback (`::1`). For external access, use a reverse proxy (e.g., Nginx) or SSH tunneling.
 
 ## Building from Source
 
 ### Prerequisites
--   Java JDK 21
+-   Java JDK 25
 -   Maven 3.6+
--   `HytaleServer.jar` (Must be available on the system)
+-   `HytaleServer.jar` (must be available on the system)
 
 ### Build Steps
 
@@ -171,4 +116,4 @@ All endpoints, including `/command`, are hardcoded to accept requests **ONLY** f
 
 ## License
 
-Unless otherwise specified, this code is private/internal.
+Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) for details.
