@@ -8,6 +8,11 @@
   </p>
 </div>
 
+> [!WARNING]
+> **AI-Slop Notice**
+> The documentation, structure, and code references in this repository have been generated and formatted entirely by AI (Large Language Models) using Google Antigravity. While we strive for accuracy by cross-referencing decompiled server code, please verify critical implementations manually. This repository is provided "as is" and serves primarily as a contextual resource for other AI agents to learn from.
+
+
 ---
 
 ## Features
