@@ -5,7 +5,7 @@
 
     <groupId>com.sujeb</groupId>
     <artifactId>manager-minion</artifactId>
-    <version>1.0.5-SNAPSHOT</version>
+    <version>1.0.6</version>
     <packaging>jar</packaging>
 
     <properties>
@@ -74,7 +74,6 @@
                                     <include>redis.clients:jedis</include>
                                     <include>org.apache.commons:commons-pool2</include>
                                     <include>org.json:json</include>
-                                    <include>com.google.code.gson:gson</include>
                                 </includes>
                             </artifactSet>
                             <relocations>

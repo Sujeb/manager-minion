@@ -37,7 +37,7 @@ public class RedisLogHandler extends CopyOnWriteArrayList<LogRecord> {
 
         this.jedisPool = new JedisPool(poolConfig, host, port, timeout, password);
 
-        this.workerThread = new Thread(this::processQueue, "StatusApi-RedisLogWorker");
+        this.workerThread = new Thread(this::processQueue, "ManagerMinion-RedisLogWorker");
         this.workerThread.start();
 
         HytaleLoggerBackend.subscribe(this);

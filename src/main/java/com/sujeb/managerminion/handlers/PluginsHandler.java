@@ -3,8 +3,6 @@ package com.sujeb.managerminion.handlers;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import com.hypixel.hytale.common.plugin.PluginManifest;
-import com.hypixel.hytale.server.core.HytaleServer;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.hypixel.hytale.server.core.plugin.PluginManager;
 import com.sujeb.managerminion.MinionConfig;
