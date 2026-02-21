@@ -7,7 +7,7 @@ Manager Minion is a **Hytale Game Plugin** (Java 25, Maven) that exposes server 
 
 ## Architecture
 - **Main Class**: `com.sujeb.managerminion.MinionMod` (extends `JavaPlugin`)
-- **Config**: `com.sujeb.managerminion.MinionConfig` — loaded from `mods/ManagerMinion.json`
+- **Config**: `com.sujeb.managerminion.MinionConfig` — loaded from `mods/ManagerMinion/ManagerMinion.json`
 - **Handlers** (in `com.sujeb.managerminion.handlers`):
 
 | Handler | Endpoint | Description |

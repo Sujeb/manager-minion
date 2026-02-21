@@ -24,12 +24,12 @@ A Hytale Game Plugin that exposes server status, player data, and other metrics 
 
 1. Download the latest release from [Releases](https://github.com/Sujeb/manager-minion/releases) or [build from source](#building-from-source).
 2. Place the `.jar` into your Hytale Server's `mods/` directory.
-3. Start the server — a config file will be generated at `mods/ManagerMinion.json`.
+3. Start the server — a config file will be generated at `mods/ManagerMinion/ManagerMinion.json`.
 4. Set `"Enabled": true` in the config and restart.
 
 ## Configuration
 
-`mods/ManagerMinion.json`:
+`mods/ManagerMinion/ManagerMinion.json`:
 
 ```json
 {

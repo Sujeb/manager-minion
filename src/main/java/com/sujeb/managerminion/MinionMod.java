@@ -24,7 +24,7 @@ public class MinionMod extends JavaPlugin {
 
     public MinionMod(JavaPluginInit init) {
         super(init);
-        this.config = new Config<>(Path.of("mods"), "ManagerMinion", MinionConfig.CODEC);
+        this.config = new Config<>(Path.of("mods", "ManagerMinion"), "ManagerMinion", MinionConfig.CODEC);
     }
 
     @Override
@@ -43,7 +43,7 @@ public class MinionMod extends JavaPlugin {
             return;
         }
 
-        this.getLogger().at(java.util.logging.Level.INFO).log("Config loaded from: mods/ManagerMinion.json");
+        this.getLogger().at(java.util.logging.Level.INFO).log("Config loaded from: mods/ManagerMinion/ManagerMinion.json");
 
         try {
             httpServer = HttpServer.create(new InetSocketAddress("localhost", cfg.port), 0);
