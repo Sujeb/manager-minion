@@ -3,21 +3,23 @@ package com.sujeb.managerminion;
 import com.hypixel.hytale.server.core.util.Config;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
+import com.sujeb.managerminion.handlers.CommandHandler;
+import com.sujeb.managerminion.handlers.ConfigHandler;
+import com.sujeb.managerminion.handlers.HealthHandler;
+import com.sujeb.managerminion.handlers.PlayerHandler;
+import com.sujeb.managerminion.handlers.PluginsHandler;
+import com.sujeb.managerminion.handlers.RedisLogHandler;
 import com.sujeb.managerminion.handlers.StatusHandler;
+import com.sujeb.managerminion.handlers.SystemHandler;
+import com.sujeb.managerminion.handlers.WorldsHandler;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.file.Path;
 
-import com.sujeb.managerminion.handlers.CommandHandler;
-import com.sujeb.managerminion.handlers.ConfigHandler;
-import com.sujeb.managerminion.handlers.PlayerHandler;
-import com.sujeb.managerminion.handlers.PluginsHandler;
-import com.sujeb.managerminion.handlers.RedisLogHandler;
-import com.sujeb.managerminion.handlers.SystemHandler;
-import com.sujeb.managerminion.handlers.WorldsHandler;
-
 public class MinionMod extends JavaPlugin {
+    public static final String VERSION = "1.0.6";
+
     private final Config<MinionConfig> config;
     private HttpServer httpServer;
     private RedisLogHandler redisLogHandler;
@@ -29,7 +31,7 @@ public class MinionMod extends JavaPlugin {
 
     @Override
     public void setup() {
-        this.getLogger().at(java.util.logging.Level.INFO).log("Manager Minion loading...");
+        this.getLogger().at(java.util.logging.Level.INFO).log("Manager Minion v" + VERSION + " loading...");
     }
 
     @Override
@@ -48,25 +50,21 @@ public class MinionMod extends JavaPlugin {
         try {
             httpServer = HttpServer.create(new InetSocketAddress("localhost", cfg.port), 0);
 
-            // Status Endpoint
-            httpServer.createContext("/", new StatusHandler(cfg));
+            httpServer.createContext("/", new StatusHandler());
+            httpServer.createContext("/health", new HealthHandler(VERSION));
+            httpServer.createContext("/system", new SystemHandler());
+            httpServer.createContext("/plugins", new PluginsHandler());
+            httpServer.createContext("/worlds", new WorldsHandler());
+            httpServer.createContext("/config", new ConfigHandler());
+            httpServer.createContext("/players", new PlayerHandler());
+            httpServer.createContext("/command", new CommandHandler());
 
-            // Redis Log Handler (No HTTP endpoint)
+            // Redis Log Streaming
             this.redisLogHandler = new RedisLogHandler(cfg);
             if (!cfg.redisPassword.isEmpty()) {
                 this.getLogger().at(java.util.logging.Level.INFO)
                         .log("Redis logging enabled to " + cfg.redisHost + ":" + cfg.redisPort);
             }
-
-            // Extended Endpoints
-            httpServer.createContext("/system", new SystemHandler(cfg));
-            httpServer.createContext("/plugins", new PluginsHandler(cfg));
-            httpServer.createContext("/worlds", new WorldsHandler(cfg));
-            httpServer.createContext("/config", new ConfigHandler(cfg));
-            httpServer.createContext("/players", new PlayerHandler(cfg));
-
-            // Command Endpoint (Localhost Only, Strict)
-            httpServer.createContext("/command", new CommandHandler(cfg));
 
             httpServer.setExecutor(null);
             httpServer.start();

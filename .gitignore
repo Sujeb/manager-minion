@@ -17,3 +17,6 @@ dependency-reduced-pom.xml
 # OS
 .DS_Store
 Thumbs.db
+
+# Local dependencies
+libs/

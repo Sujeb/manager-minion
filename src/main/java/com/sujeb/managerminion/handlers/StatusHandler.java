@@ -8,27 +8,22 @@ import com.hypixel.hytale.math.vector.Transform;
 import com.hypixel.hytale.server.core.HytaleServer;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.Universe;
-import com.sujeb.managerminion.MinionConfig;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import java.io.IOException;
 
 public class StatusHandler implements HttpHandler {
-    private final MinionConfig config;
     private final Gson gson = new Gson();
-
-    public StatusHandler(MinionConfig config) {
-        this.config = config;
-    }
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {
+        if (!HttpUtils.validateGet(exchange)) return;
 
         JsonObject root = new JsonObject();
         HytaleServer server = HytaleServer.get();
         Universe universe = Universe.get();
 
-        root.addProperty("status", "RUNNING"); // Could check server.isBooting() etc.
+        root.addProperty("status", "RUNNING");
         if (server.isBooting()) {
             root.addProperty("status", "BOOTING");
         } else if (server.isShuttingDown()) {
@@ -37,6 +32,7 @@ public class StatusHandler implements HttpHandler {
 
         root.addProperty("max_players", server.getConfig().getMaxPlayers());
         root.addProperty("boot_time", server.getBootStart());
+        root.addProperty("uptime_seconds", (System.currentTimeMillis() - server.getBootStart()) / 1000);
 
         // Players
         int playerCount = 0;
@@ -49,7 +45,6 @@ public class StatusHandler implements HttpHandler {
                 playerObj.addProperty("name", player.getUsername());
                 playerObj.addProperty("uuid", player.getUuid().toString());
 
-                // Position
                 Transform transform = player.getTransform();
                 if (transform != null) {
                     Vector3d pos = transform.getPosition();
@@ -63,7 +58,6 @@ public class StatusHandler implements HttpHandler {
         root.addProperty("players", playerCount);
         root.add("player_list", playersArray);
 
-        String jsonResponse = gson.toJson(root);
-        HttpUtils.sendResponse(exchange, 200, jsonResponse);
+        HttpUtils.sendResponse(exchange, 200, gson.toJson(root));
     }
 }

@@ -20,7 +20,7 @@
             <artifactId>hytale-server</artifactId>
             <version>1.0.0</version>
             <scope>system</scope>
-            <systemPath>/srv/hytale-modding-doc/HytaleServer.jar</systemPath>
+            <systemPath>${project.basedir}/libs/HytaleServer.jar</systemPath>
         </dependency>
         
         <!-- Gson (Usually provided by Hytale, but good to have for dev) -->

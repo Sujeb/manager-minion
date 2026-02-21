@@ -9,22 +9,17 @@ import com.hypixel.hytale.server.core.HytaleServerConfig;
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.WorldConfig;
-import com.sujeb.managerminion.MinionConfig;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import java.io.IOException;
 import org.bson.BsonDocument;
 
 public class ConfigHandler implements HttpHandler {
-    private final MinionConfig config;
     private final Gson gson = new Gson();
-
-    public ConfigHandler(MinionConfig config) {
-        this.config = config;
-    }
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {
+        if (!HttpUtils.validateGet(exchange)) return;
 
         JsonObject root = new JsonObject();
 
@@ -33,7 +28,6 @@ public class ConfigHandler implements HttpHandler {
             HytaleServerConfig serverConfig = HytaleServer.get().getConfig();
             BsonDocument serverBson = HytaleServerConfig.CODEC.encode(serverConfig, ExtraInfo.THREAD_LOCAL.get())
                     .asDocument();
-            // Convert BSON JSON string to Gson JsonObject to embed it cleanly
             root.add("server", JsonParser.parseString(serverBson.toJson()));
         } catch (Exception e) {
             root.addProperty("server_error", e.getMessage());
@@ -58,7 +52,6 @@ public class ConfigHandler implements HttpHandler {
         }
         root.add("worlds", worldsConfig);
 
-        String jsonResponse = gson.toJson(root);
-        HttpUtils.sendResponse(exchange, 200, jsonResponse);
+        HttpUtils.sendResponse(exchange, 200, gson.toJson(root));
     }
 }

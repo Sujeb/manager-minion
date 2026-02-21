@@ -1,0 +1,405 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "Manager Minion API Schemas",
+    "description": "JSON schemas for all Manager Minion API endpoints",
+    "definitions": {
+        "error": {
+            "type": "object",
+            "properties": {
+                "error": {
+                    "type": "string"
+                },
+                "code": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "error",
+                "code"
+            ]
+        },
+        "status_response": {
+            "description": "GET /",
+            "type": "object",
+            "properties": {
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "BOOTING",
+                        "RUNNING",
+                        "SHUTTING_DOWN"
+                    ]
+                },
+                "max_players": {
+                    "type": "integer"
+                },
+                "boot_time": {
+                    "type": "integer",
+                    "description": "Unix timestamp in milliseconds"
+                },
+                "uptime_seconds": {
+                    "type": "integer"
+                },
+                "players": {
+                    "type": "integer"
+                },
+                "player_list": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string"
+                            },
+                            "uuid": {
+                                "type": "string",
+                                "format": "uuid"
+                            },
+                            "x": {
+                                "type": "number"
+                            },
+                            "y": {
+                                "type": "number"
+                            },
+                            "z": {
+                                "type": "number"
+                            }
+                        },
+                        "required": [
+                            "name",
+                            "uuid"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "status",
+                "max_players",
+                "boot_time",
+                "uptime_seconds",
+                "players",
+                "player_list"
+            ]
+        },
+        "health_response": {
+            "description": "GET /health",
+            "type": "object",
+            "properties": {
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "ok"
+                    ]
+                },
+                "version": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "status",
+                "version"
+            ]
+        },
+        "players_response": {
+            "description": "GET /players",
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "uuid": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "world": {
+                        "type": "string"
+                    },
+                    "location": {
+                        "type": "object",
+                        "properties": {
+                            "x": {
+                                "type": "number"
+                            },
+                            "y": {
+                                "type": "number"
+                            },
+                            "z": {
+                                "type": "number"
+                            }
+                        },
+                        "required": [
+                            "x",
+                            "y",
+                            "z"
+                        ]
+                    },
+                    "gameMode": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "Adventure",
+                            "Creative",
+                            null
+                        ]
+                    }
+                },
+                "required": [
+                    "uuid",
+                    "name",
+                    "world",
+                    "location"
+                ]
+            }
+        },
+        "worlds_response": {
+            "description": "GET /worlds",
+            "type": "object",
+            "properties": {
+                "worlds": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string"
+                            },
+                            "players": {
+                                "type": "integer"
+                            },
+                            "tps": {
+                                "type": "integer"
+                            },
+                            "gameMode": {
+                                "type": "string",
+                                "enum": [
+                                    "Adventure",
+                                    "Creative"
+                                ]
+                            },
+                            "gameTime": {
+                                "type": "string"
+                            },
+                            "isTicking": {
+                                "type": "boolean"
+                            },
+                            "isPaused": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "name",
+                            "players",
+                            "tps",
+                            "gameMode",
+                            "gameTime",
+                            "isTicking",
+                            "isPaused"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "worlds"
+            ]
+        },
+        "plugins_response": {
+            "description": "GET /plugins",
+            "type": "object",
+            "properties": {
+                "plugins": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string"
+                            },
+                            "version": {
+                                "type": "string"
+                            },
+                            "identifier": {
+                                "type": "string"
+                            },
+                            "state": {
+                                "type": "string"
+                            },
+                            "enabled": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "name",
+                            "version",
+                            "identifier",
+                            "state",
+                            "enabled"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "plugins"
+            ]
+        },
+        "system_response": {
+            "description": "GET /system",
+            "type": "object",
+            "properties": {
+                "memory": {
+                    "type": "object",
+                    "properties": {
+                        "max": {
+                            "type": "integer"
+                        },
+                        "total": {
+                            "type": "integer"
+                        },
+                        "free": {
+                            "type": "integer"
+                        },
+                        "used": {
+                            "type": "integer"
+                        }
+                    },
+                    "required": [
+                        "max",
+                        "total",
+                        "free",
+                        "used"
+                    ]
+                },
+                "os": {
+                    "type": "object",
+                    "properties": {
+                        "name": {
+                            "type": "string"
+                        },
+                        "arch": {
+                            "type": "string"
+                        },
+                        "version": {
+                            "type": "string"
+                        },
+                        "cores": {
+                            "type": "integer"
+                        }
+                    },
+                    "required": [
+                        "name",
+                        "arch",
+                        "version",
+                        "cores"
+                    ]
+                },
+                "java": {
+                    "type": "object",
+                    "properties": {
+                        "version": {
+                            "type": "string"
+                        },
+                        "vendor": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "version",
+                        "vendor"
+                    ]
+                },
+                "version": {
+                    "type": "object",
+                    "properties": {
+                        "current": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "latest": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "patchline": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "staged": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                }
+            },
+            "required": [
+                "memory",
+                "os",
+                "java",
+                "version"
+            ]
+        },
+        "config_response": {
+            "description": "GET /config",
+            "type": "object",
+            "properties": {
+                "server": {
+                    "type": "object",
+                    "description": "Full HytaleServerConfig as JSON"
+                },
+                "server_error": {
+                    "type": "string"
+                },
+                "worlds": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "object",
+                        "description": "WorldConfig per world name"
+                    }
+                }
+            },
+            "required": [
+                "worlds"
+            ]
+        },
+        "command_request": {
+            "description": "POST /command",
+            "type": "object",
+            "properties": {
+                "command": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "command"
+            ]
+        },
+        "command_response": {
+            "description": "POST /command",
+            "type": "object",
+            "properties": {
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "success"
+                    ]
+                },
+                "command": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "status",
+                "command"
+            ]
+        }
+    }
+}

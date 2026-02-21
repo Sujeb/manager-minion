@@ -5,21 +5,16 @@ import com.google.gson.JsonObject;
 import com.hypixel.hytale.common.util.java.ManifestUtil;
 import com.hypixel.hytale.server.core.update.UpdateModule;
 import com.hypixel.hytale.server.core.update.UpdateService;
-import com.sujeb.managerminion.MinionConfig;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import java.io.IOException;
 
 public class SystemHandler implements HttpHandler {
-    private final MinionConfig config;
     private final Gson gson = new Gson();
-
-    public SystemHandler(MinionConfig config) {
-        this.config = config;
-    }
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {
+        if (!HttpUtils.validateGet(exchange)) return;
 
         JsonObject root = new JsonObject();
 
@@ -66,7 +61,6 @@ public class SystemHandler implements HttpHandler {
         versionInfo.addProperty("staged", UpdateService.getStagedVersion());
         root.add("version", versionInfo);
 
-        String jsonResponse = gson.toJson(root);
-        HttpUtils.sendResponse(exchange, 200, jsonResponse);
+        HttpUtils.sendResponse(exchange, 200, gson.toJson(root));
     }
 }
