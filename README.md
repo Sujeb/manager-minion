@@ -1,9 +1,14 @@
-# Manager Minion
+<div align="center">
+  <h1>Manager Minion</h1>
+  <p><strong>A Hytale Game Plugin that exposes server metrics via a local JSON HTTP API</strong></p>
+  <p>
+    <a href="https://github.com/Sujeb/manager-minion/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License"></a>
+    <img src="https://img.shields.io/badge/Java-25-orange" alt="Java 25">
+    <img src="https://img.shields.io/badge/Hytale-Update_3_(2026.02.17--255364b8e)-brightgreen" alt="Hytale Update 3">
+  </p>
+</div>
 
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Java](https://img.shields.io/badge/Java-25-orange.svg)](https://openjdk.org/)
-
-A Hytale Game Plugin that exposes server status, player data, and other metrics via a lightweight JSON HTTP API. Designed for external tools such as server managers, dashboards, or companion apps.
+---
 
 ## Features
 
