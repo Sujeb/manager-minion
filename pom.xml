@@ -5,6 +5,7 @@
 
     <groupId>com.sujeb</groupId>
     <artifactId>manager-minion</artifactId>
+    <name>Manager Minion</name>
     <version>1.0.6</version>
     <packaging>jar</packaging>
 
