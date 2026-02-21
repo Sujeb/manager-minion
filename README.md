@@ -1,38 +1,41 @@
 # Manager Minion
 
-A Hytale Game Plugin that exposes server status, player counts, and other metrics via a lightweight JSON HTTP API. Designed for external tools such as server managers, dashboards, or companion apps.
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+[![Java](https://img.shields.io/badge/Java-25-orange.svg)](https://openjdk.org/)
+
+A Hytale Game Plugin that exposes server status, player data, and other metrics via a lightweight JSON HTTP API. Designed for external tools such as server managers, dashboards, or companion apps.
 
 ## Features
 
-- **Lightweight HTTP Server**: Runs on a configurable port (default: 7777).
-- **JSON Output**: Structured data accessible via simple HTTP GET requests.
+- **Lightweight HTTP Server** — runs on a configurable port (default: `7777`)
+- **JSON Output** — structured data accessible via simple HTTP requests
 - **Real-time Data**:
-    - Server Status (BOOTING, RUNNING, SHUTTING_DOWN)
-    - Player Count & Max Players
-    - Uptime (Boot timestamp)
-    - Player List with positions
-    - World details (TPS, game time, ticking/paused)
-    - Plugin listing with enabled state
-    - System info (memory, OS, Java, server version)
-    - Server & world configuration
-- **Remote Command Execution**: Execute server commands via POST.
-- **Redis Log Streaming**: Server logs pushed to Redis for external consumption.
+  - Server status (BOOTING, RUNNING, SHUTTING_DOWN)
+  - Player count, max players, uptime
+  - Player list with positions and game modes
+  - World details (TPS, game time, ticking/paused state)
+  - Plugin listing with version and enabled state
+  - System info (memory, OS, Java, server version)
+  - Server & world configuration
+- **Remote Command Execution** — execute server commands via POST
+- **Redis Log Streaming** — server logs pushed to Redis for external consumption
 
 ## Installation
 
-1.  **Download/Build** the `manager-minion-1.0.5-SNAPSHOT.jar`.
-2.  Place the JAR file into your Hytale Server's `mods/` directory.
-3.  **Start the Server**.
-4.  The configuration file will be automatically generated at `config/ManagerMinion.json`.
+1. Download the latest release from [Releases](https://github.com/Sujeb/manager-minion/releases) or [build from source](#building-from-source).
+2. Place the `.jar` into your Hytale Server's `mods/` directory.
+3. Start the server — a config file will be generated at `mods/ManagerMinion.json`.
+4. Set `"Enabled": true` in the config and restart.
 
 ## Configuration
 
-The configuration file `config/ManagerMinion.json` allows you to customize the API server.
+`mods/ManagerMinion.json`:
 
 ```json
 {
   "Port": 7777,
   "LocalhostOnly": true,
+  "Enabled": false,
   "RedisHost": "localhost",
   "RedisPort": 6379,
   "RedisKey": "hytale:logs",
@@ -40,80 +43,101 @@ The configuration file `config/ManagerMinion.json` allows you to customize the A
 }
 ```
 
--   **Port**: The TCP port the HTTP server will listen on.
--   **LocalhostOnly**: Redundant — the API **strictly enforces** localhost access (`127.0.0.1` or `0:0:0:0:0:0:0:1`) regardless of this value.
--   **Redis\***: Configuration for log streaming to Redis.
+| Option | Default | Description |
+|--------|---------|-------------|
+| `Port` | `7777` | TCP port for the HTTP API |
+| `LocalhostOnly` | `true` | Redundant — localhost is always enforced (see [Security](#security)) |
+| `Enabled` | `false` | Must be set to `true` to activate the API |
+| `RedisHost` | `localhost` | Redis server hostname |
+| `RedisPort` | `6379` | Redis server port |
+| `RedisKey` | `hytale:logs` | Redis list key for log entries |
+| `RedisPassword` | `""` | Redis auth password (empty = no auth) |
 
 ## API Endpoints
 
-### `GET /`
+### `GET /` — Server Status
+
 Returns server status, player count, and player list with coordinates.
 
-```bash
-curl http://localhost:7777/
-```
-
-**Response:**
 ```json
 {
   "status": "RUNNING",
   "max_players": 100,
   "boot_time": 1739138400000,
-  "players": 2,
+  "players": 1,
   "player_list": [
     {
       "name": "Steve",
       "uuid": "550e8400-e29b-41d4-a716-446655440000",
-      "x": 100.5,
-      "y": 64.0,
-      "z": -200.5
+      "x": 100.5, "y": 64.0, "z": -200.5
     }
   ]
 }
 ```
 
-### `GET /system`
-Returns system information (RAM, OS, Java, Hytale version).
+### `GET /players` — Detailed Player Info
 
-### `GET /plugins`
+Returns connected players with position, world, game mode, and inventory.
+
+### `GET /worlds` — World List
+
+Returns worlds with player count, TPS, game time, and ticking/paused state.
+
+### `GET /plugins` — Plugin List
+
 Returns loaded plugins with name, version, state, and enabled status.
 
-### `GET /worlds`
-Returns worlds with player counts, TPS, game time, and ticking/paused state.
+### `GET /system` — System Info
 
-### `GET /config`
+Returns memory usage, OS details, Java version, and Hytale server version info.
+
+### `GET /config` — Server Config
+
 Returns the full server configuration and per-world configurations.
 
-### `GET /players`
-Returns detailed player info including position, world, game mode, and inventory.
+### `POST /command` — Execute Command
 
-### `POST /command`
-Executes a server command. Accepts JSON (`{"command": "say hello"}`) or form-urlencoded data.
+Executes a server command. Accepts JSON or form-urlencoded data.
 
-## Security & Access
+```bash
+curl -X POST http://localhost:7777/command \
+  -H "Content-Type: application/json" \
+  -d '{"command": "say Hello World"}'
+```
 
-**Strict Localhost Policy**: All endpoints are hardcoded to accept requests **only** from `127.0.0.1` or IPv6 loopback (`::1`). For external access, use a reverse proxy (e.g., Nginx) or SSH tunneling.
+## Security
+
+> **All endpoints are strictly restricted to localhost.** Requests are only accepted from `127.0.0.1` or `::1` (IPv6 loopback). This is hardcoded and cannot be bypassed via configuration.
+
+For remote access, use a reverse proxy (e.g., Nginx) with proper authentication, or SSH tunneling.
 
 ## Building from Source
 
 ### Prerequisites
--   Java JDK 25
--   Maven 3.6+
--   `HytaleServer.jar` (must be available on the system)
 
-### Build Steps
+- Java JDK 25
+- Maven 3.6+
+- `HytaleServer.jar` (placed locally)
 
-1.  Clone this repository.
-2.  Edit `pom.xml` if necessary to point to your local `HytaleServer.jar`:
-    ```xml
-    <systemPath>/path/to/your/HytaleServer.jar</systemPath>
-    ```
-3.  Run Maven:
-    ```bash
-    mvn clean package
-    ```
-4.  The compiled JAR will be in the `target/` directory.
+### Build
+
+```bash
+git clone https://github.com/Sujeb/manager-minion.git
+cd manager-minion
+```
+
+Edit `pom.xml` to point `<systemPath>` to your local `HytaleServer.jar`, then:
+
+```bash
+mvn clean package
+```
+
+The compiled JAR will be in `target/`.
+
+## Contributing
+
+Contributions are welcome! Please open an issue or submit a pull request.
 
 ## License
 
-Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) for details.
+Licensed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for third-party attributions.
